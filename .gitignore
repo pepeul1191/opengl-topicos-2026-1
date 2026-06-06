@@ -1,0 +1,31 @@
+# Compilados
+app
+*.out
+*.o
+*.obj
+
+# Debug / build folders
+build/
+bin/
+dist/
+
+# VS Code
+.vscode/*.log
+.vscode/*.tmp
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# GDB / debug
+*.dSYM/
+*.stackdump
+
+# CMake (si luego lo usas)
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Logs
+*.log
