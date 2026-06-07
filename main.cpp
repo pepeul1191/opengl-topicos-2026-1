@@ -1,11 +1,25 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <cmath>
+#include <vector>
 
 float angle = 0.0f;
 
+// PRIMERO definir la estructura Punto
+struct Punto {
+    float x, y;
+};
+
+// LUEGO usar Punto en Segmento
+struct Segmento {
+    std::vector<Punto> puntos;  // Cada segmento es una línea continua
+};
+
+std::vector<Segmento> rastro;  // Lista de segmentos independientes
+bool dejandoRastro = false;
+
 void rotatePoint(float cx, float cy, float angleDeg, float &x, float &y) {
-    float rad = - angleDeg * 3.1415926f / 180.0f;
+    float rad = -angleDeg * 3.1415926f / 180.0f;
 
     float dx = x - cx;
     float dy = y - cy;
@@ -96,13 +110,31 @@ void drawTurtle(float x, float y) {
     glEnd();
 }
 
+void dibujarRastro() {
+    glColor3f(1.0f, 0.8f, 0.2f);  // Color amarillo/naranja
+    glLineWidth(2.0f);
+    
+    // Dibujar cada segmento independientemente
+    for (const auto& segmento : rastro) {
+        if (segmento.puntos.size() < 2) continue;
+        
+        glBegin(GL_LINE_STRIP);
+        for (const auto& punto : segmento.puntos) {
+            glVertex2f(punto.x, punto.y);
+        }
+        glEnd();
+    }
+    
+    glLineWidth(1.0f);
+}
+
 int main() {
     if (!glfwInit()) {
         std::cerr << "Error GLFW\n";
         return -1;
     }
 
-    GLFWwindow* window = glfwCreateWindow(800, 600, "Tortuga Logo OpenGL", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(800, 600, "Tortuga Logo - Rastro por Segmentos", nullptr, nullptr);
 
     if (!window) {
         std::cerr << "Error ventana\n";
@@ -117,6 +149,7 @@ int main() {
     float speed = 0.01f;
 
     bool rPressed = false;
+    bool wPressed = false;
 
     while (!glfwWindowShouldClose(window)) {
 
@@ -124,22 +157,48 @@ int main() {
         glClear(GL_COLOR_BUFFER_BIT);
 
         // ======================
-        // MOVIMIENTO
+        // CONTROL DE RASTRO (tecla W)
         // ======================
-        if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)
-            x -= speed;
-
-        if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS)
-            x += speed;
-
-        if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
-            y += speed;
-
-        if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
-            y -= speed;
+        if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+            if (!wPressed) {
+                dejandoRastro = !dejandoRastro;
+                wPressed = true;
+                
+                if (dejandoRastro) {
+                    // Comenzar un NUEVO segmento (sin conexión al anterior)
+                    rastro.push_back(Segmento());
+                    // Añadir la posición actual como primer punto del nuevo segmento
+                    rastro.back().puntos.push_back({x, y});
+                    std::cout << "Rastro ACTIVADO - Nuevo segmento" << std::endl;
+                } else {
+                    std::cout << "Rastro DESACTIVADO" << std::endl;
+                }
+            }
+        } else {
+            wPressed = false;
+        }
 
         // ======================
-        // ROTACIÓN
+        // MOVIMIENTO HACIA ADELANTE (flecha arriba)
+        // ======================
+        if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+            // Calcular dirección
+            float radAngle = -angle * 3.1415926f / 180.0f;
+            float dirX = cos(radAngle);
+            float dirY = sin(radAngle);
+            
+            // Mover
+            x += dirX * speed;
+            y += dirY * speed;
+            
+            // Si está activado el rastro y hay al menos un segmento, añadir punto
+            if (dejandoRastro && !rastro.empty()) {
+                rastro.back().puntos.push_back({x, y});
+            }
+        }
+
+        // ======================
+        // ROTACIÓN (tecla R)
         // ======================
         if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS) {
             if (!rPressed) {
@@ -158,6 +217,7 @@ int main() {
         // ======================
         // DIBUJO
         // ======================
+        dibujarRastro();
         drawTurtle(x, y);
 
         glfwSwapBuffers(window);
