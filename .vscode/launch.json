@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug OpenGL",
+            "name": "Debug Tortuga",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/app",
@@ -12,7 +12,14 @@
             "environment": [],
             "externalConsole": false,
             "MIMode": "gdb",
-            "preLaunchTask": "build opengl"
+            "preLaunchTask": "build opengl",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ]
         }
     ]
 }

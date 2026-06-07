@@ -6,17 +6,42 @@
             "type": "shell",
             "command": "g++",
             "args": [
-                "main.cpp",
+                "-std=c++11",
+                "-I${workspaceFolder}/include",
+                "${workspaceFolder}/src/main.cpp",
+                "${workspaceFolder}/src/Tortuga.cpp",
                 "-o",
-                "app",
+                "${workspaceFolder}/app",
                 "-lglfw",
-                "-lGL"
+                "-lGL",
+                "-lm"
             ],
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
             "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "clean",
+            "type": "shell",
+            "command": "rm",
+            "args": [
+                "-f",
+                "${workspaceFolder}/app"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "build and run",
+            "type": "shell",
+            "dependsOn": ["build opengl"],
+            "command": "${workspaceFolder}/app",
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": []
         }
     ]
 }
