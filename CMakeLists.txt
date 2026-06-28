@@ -18,7 +18,7 @@ find_library(SOIL_LIBRARY NAMES SOIL REQUIRED)
 
 # Incluir directorios - SOLO GLAD
 include_directories(include)
-include_directories(lib/glad/include)  # GLAD
+include_directories(lib/glad/include)
 include_directories(${OPENGL_INCLUDE_DIRS})
 include_directories(${GLFW_INCLUDE_DIRS})
 
@@ -26,14 +26,16 @@ include_directories(${GLFW_INCLUDE_DIRS})
 set(SOURCES
     src/main.cpp
     src/Sphere.cpp
+    src/Cube.cpp
+    src/Pyramid.cpp
     src/TextureLoader.cpp
-    lib/glad/src/glad.c  # GLAD
+    lib/glad/src/glad.c
 )
 
 # Crear ejecutable
 add_executable(sphere ${SOURCES})
 
-# Enlazar librerías - SIN GLEW
+# Enlazar librerías
 target_link_libraries(sphere
     ${OPENGL_LIBRARIES}
     ${GLFW_LIBRARIES}
