@@ -66,3 +66,5 @@ temp/
 test/
 *.tmp
 *.temp
+
+lib

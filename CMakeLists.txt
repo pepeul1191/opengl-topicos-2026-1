@@ -1,30 +1,27 @@
 cmake_minimum_required(VERSION 3.10)
 project(TorturaLogo)
 
-# Configurar C++ standard
 set(CMAKE_CXX_STANDARD 11)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Encontrar GLFW
+find_package(OpenGL REQUIRED)
 find_package(glfw3 REQUIRED)
 
-# Incluir directorios
-include_directories(include)
-include_directories(${GLFW_INCLUDE_DIRS})
+include_directories(
+    include
+    lib/glad/include
+)
 
-# Archivos fuente
 set(SOURCES
     src/main.cpp
     src/Tortuga.cpp
+    lib/glad/src/glad.c
 )
 
-# Crear ejecutable
 add_executable(tortuga ${SOURCES})
 
-# Enlazar librerías
-target_link_libraries(tortuga ${GLFW_LIBRARIES} m)
-
-# En Windows, también necesitas OpenGL
-if(WIN32)
-    target_link_libraries(tortuga opengl32)
-endif()
+target_link_libraries(
+    tortuga
+    glfw
+    OpenGL::GL
+    dl
+)
