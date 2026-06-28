@@ -39,7 +39,7 @@ const char* fragmentShaderSource = R"glsl(
 )glsl";
 
 int main() {
-    std::cout << "PP" << std::endl;
+    std::cout << "Esfera PP - Perritos" << std::endl;
 
     // Inicializar GLFW
     if (!glfwInit()) {
